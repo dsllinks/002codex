@@ -1,0 +1,898 @@
+人群健康空间主题域数据模型设计-1.1-2026-04-01
+人群健康空间主题域数据模型设计
+一、设计概述
+1.1 设计背景
+基于统一数据模型-数据集规范（v2.0.0）和人群健康管理需求，构建覆盖全生命周期、多维度、多层次的人群健康空间主题域数据模型。
+1.2 设计目标
+?支持全周期数据聚合：整合居民从出生到老年各阶段的健康数据
+?支持人体系统数据模型：构建健康数据与人体系统的映射关系
+?支持时序健康档案模型：以时间轴方式组织健康事件
+?支持生命阶段分层数据：按生命阶段组织数据，支持不同阶段的健康特征分析
+?支持专项人群管理：针对孕产妇、幼儿、慢病、重点疾病等人群的专项数据管理
+1.3 设计原则
+?数据整合性：整合多源异构健康数据，建立统一的数据视图
+?时序连续性：保持健康数据的时间连续性，支持趋势分析
+?人群分层性：按人群特征、生命阶段、疾病类型等维度分层管理
+?可扩展性：预留扩展接口，支持新增人群类型和数据维度
+?标准兼容性：遵循国家卫生健康数据标准规范
+二、主题域架构
+2.1 总体架构
+Plaintext
+人群健康空间主题域
+├── 全生命周期健康主题域（通用人群主题域）
+│   ├── 居民全生命周期健康档案
+│   ├── 人体系统健康数据映射
+│   ├── 时序健康事件
+│   └── 生命阶段健康特征
+├── 孕产妇健康主题域
+│   ├── 孕产妇健康档案
+│   ├── 孕期分阶段健康数据
+│   ├── 胎儿发育档案
+│   ├── 孕产妇风险评估
+│   └── 孕产妇知识库关联
+├── 幼儿健康主题域
+│   ├── 幼儿健康档案
+│   ├── 生长发育数据
+│   ├── 疫苗接种档案
+│   ├── 发育里程碑评估
+│   └── 幼儿健康知识关联
+├── 慢病人群健康主题域
+│   ├── 慢病患者健康档案
+│   ├── 疾病发展阶段数据
+│   ├── 监测指标时序数据
+│   ├── 干预行为评估数据
+│   └── 并发症风险评估
+└── 重点疾病健康主题域
+    ├── 重点疾病患者档案
+    ├── 疾病队列数据
+    ├── 临床特征数据表
+    ├── 实验室指标表
+    ├── 治疗路径表
+    ├── 个体-群体对照数据
+    └── 疾病预后评估数据
+2.2 数据流向
+Plaintext
+原始数据层（现有数据集）
+    ↓ ETL处理
+主题域数据层（人群健康主题域）
+    ↓ 数据聚合
+应用服务层（健康空间应用+三方应用）
+三、全生命周期健康主题域（通用人群主题域）
+3.1 主题域说明
+构建覆盖居民从出生到老年各阶段的健康数据主题模型，支持全周期数据聚合、人体系统数据映射、时序健康档案管理和生命阶段分层分析。
+3.2 核心数据实体
+3.2.1 居民全生命周期健康档案主表（resident_lifecycle_health）
+表说明：记录居民全生命周期的基础健康信息和当前生命阶段
+字段名	字段类型	长度	必填	说明	来源表
+lifecycle_health_id	VARCHAR	64	是	主键	新增
+archive_pid
+	VARCHAR	64	是	居民健康档案ID	archive_per_info
+resident_id_type_code	VARCHAR	64	是	居民证件类型代码	archive_per_info
+resident_id_type_name	VARCHAR	64	是	居民证件类型名称	archive_per_info
+patient_name	VARCHAR	50	是	姓名	archive_per_info
+sex_code	VARCHAR	2	是	性别代码	archive_per_info
+sex_name	VARCHAR	50	是	性别名称	archive_per_info
+career_type_code	VARCHAR	50	否	职业代码	archive_per_info
+career_type_name	VARCHAR	50	否	职业名称	archive_per_info
+national_code	VARCHAR	50	否	民族代码	archive_per_info
+national_name	VARCHAR	50	否	民族名称	archive_per_info
+birthday	DATE	-	是	出生日期	archive_per_info
+current_age	INT	-	是	当前年龄	计算字段
+life_stage_code	VARCHAR	2	是	生命阶段代码	新增
+life_stage_name	VARCHAR	50	是	生命阶段名称	新增
+native_address	VARCHAR	200	否	户籍地址	archive_per_info
+living_address	VARCHAR	200	否	居住地址	archive_per_info
+native_street_code	VARCHAR	200	否	户籍地-乡（镇、街道）代码	archive_per_info
+native_street_name	VARCHAR	200	否	户籍地-乡（镇、街道）名称	archive_per_info
+living_street_code	VARCHAR	200	否	居住地-乡（镇、街道）代码	archive_per_info
+living_street_name	VARCHAR	200	否	居住地-乡（镇、街道）名称	archive_per_info
+telephone	VARCHAR	20	否	联系电话
+	archive_per_info
+create_datetime	DATETIME	-	是	创建时间	新增
+update_datetime	DATETIME	-	是	更新时间	新增
+生命阶段分类代码表：
+?01：婴儿期（0-1岁）
+?02：幼儿期（1-3岁）
+?03：学龄前期（3-6岁）
+?04：学龄期（6-12岁）
+?05：青春期（12-18岁）
+?06：青年期（18-40岁）
+?07：中年期（40-60岁）
+?08：老年期（60岁以上）
+3.2.2 人体系统健康数据映射表（body_system_health_mapping）
+表说明：建立健康数据与人体系统的映射关系，支持按系统维度查询健康指标
+字段名	字段类型	长度	必填	说明
+mapping_id	VARCHAR	64	是	主键
+archive_pid	VARCHAR	64	是	居民健康档案ID
+body_system_code	VARCHAR	2	是	人体系统代码
+body_system_name	VARCHAR	50	是	人体系统名称
+health_indicator_code	VARCHAR	20	是	健康指标代码
+
+health_indicator_name	VARCHAR	100	是	健康指标名称
+
+indicator_value	VARCHAR	100	否	指标值
+indicator_unit	VARCHAR	20	否	指标单位
+normal_range_min	DECIMAL	10,2	否	正常范围最小值
+normal_range_max	DECIMAL	10,2	否	正常范围最大值
+abnormal_flag	VARCHAR	1	是	异常标志（0正常/1异常）
+record_datetime	DATETIME	-	是	记录时间
+data_source_table	VARCHAR	100	是	数据来源表
+data_source_id	VARCHAR	64	是	来源记录ID
+人体系统分类代码表：人体系统及健康数据映射（待定）考虑使用标签体系
+?01：呼吸系统
+?02：消化系统
+?03：心血管系统
+?04：神经系统
+?05：内分泌系统
+?06：泌尿系统
+?07：生殖系统
+?08：运动骨骼系统
+?09：免疫系统
+?10：感觉系统
+数据来源映射示例：
+?心血管系统：community_exam_info（血压、心率）、community_exam_assist（血脂）
+?内分泌系统：community_exam_assist（血糖、糖化血红蛋白）
+3.2.3 时序健康事件表（timeline_health_event）
+表说明：以时间轴方式记录居民全生命周期的关键健康事件
+字段名	字段类型	长度	必填	说明
+event_id	VARCHAR	64	是	主键
+archive_pid	VARCHAR	64	是	居民健康档案ID
+event_datetime	DATETIME	-	是	事件发生时间
+event_type_code	VARCHAR	2	是	事件类型代码
+event_type_name	VARCHAR	50	是	事件类型名称
+event_description	TEXT	-	否	事件描述
+life_stage_code	VARCHAR	2	是	生命阶段代码
+related_disease_code	VARCHAR	20	否	相关疾病代码
+related_disease_name	VARCHAR	200	否	相关疾病名称
+org_code	VARCHAR	50	否	机构代码
+data_source_table	VARCHAR	100	是	数据来源表
+事件类型代码表：
+?01：出生事件
+?02：体检事件
+?03：疾病诊断事件
+?04：住院事件
+?05：手术事件
+?06：疫苗接种事件
+?07：随访事件
+?08：健康干预事件（待定）
+?09：死亡事件
+3.2.4 生命阶段健康特征表（life_stage_health_feature）
+表说明：按生命阶段汇总健康特征数据，支持阶段性健康分析
+字段名	字段类型	必填	说明
+feature_id	VARCHAR(64)	是	主键
+archive_pid	VARCHAR(64)	是	居民健康档案ID
+life_stage_code	VARCHAR(2)	是	生命阶段代码
+stage_start_date	DATE	是	阶段开始日期
+stage_end_date	DATE	否	阶段结束日期
+height_avg	DECIMAL(6,2)	否	平均身高(cm)
+weight_avg	DECIMAL(6,2)	否	平均体重(kg)
+bmi_avg	DECIMAL(6,2)	否	平均BMI
+sbp_avg	DECIMAL(6,2)	否	平均收缩压
+disease_count	INT	否	疾病次数
+hospitalization_count	INT	否	住院次数
+health_risk_level	VARCHAR(2)	否	健康风险等级
+checkup_count	INT	否	体检次数
+vaccination_count	INT	否	疫苗接种次数
+create_datetime	DATETIME	是	创建时间
+update_datetime	DATETIME	是	更新时间
+3.3 数据来源映射汇总
+主题表	来源表	关联字段	说明
+resident_lifecycle_health	archive_per_info	pid	居民基础信息
+body_system_health_mapping	community_exam_info	pid	体检基础指标
+body_system_health_mapping	community_exam_assist
+	exam_id
+	体检辅助检查
+
+body_system_health_mapping	dm_copd_follow	pid	慢阻肺随访（肺功能）
+body_system_health_mapping	dm_htn_follow	pid	高血压随访
+body_system_health_mapping	dm_diabetes2_follow	pid	糖尿病随访
+timeline_health_event	archive_per_info	pid	出生/建档事件
+timeline_health_event	community_exam_info	pid	体检事件
+timeline_health_event	community_exam_history_inpat	pid	住院史
+timeline_health_event	archive_per_ph_disease	pid	既往病史
+timeline_health_event	archive_per_ph_operation	pid	既往手术史
+timeline_health_event	dm_htn_case	pid	高血压确诊事件
+timeline_health_event	dm_diabetes2_case	pid	糖尿病确诊事件
+timeline_health_event	cdc_vvccine_report	pid	疫苗接种事件
+life_stage_health_feature	community_exam_info	pid	体检指标汇总
+
+
+四、孕产妇健康主题域
+4.1 主题域说明
+覆盖孕产妇从备孕、孕期各阶段到产后恢复的全程健康数据管理，包括孕期分阶段监测、胎儿发育追踪、风险评估和健康知识关联。
+4.2 核心数据实体
+4.2.1 孕产妇健康档案主表（maternal_health_profile）
+表说明：记录孕产妇基础信息和妊娠状态
+字段名	字段类型	长度	必填	说明	来源表
+maternal_id	VARCHAR	64	是	主键	新增
+archive_pid	VARCHAR	64	是	居民健康档案ID	archive_per_info
+patient_name	VARCHAR	50	是	姓名	archive_per_info
+birthday	DATE	-	是	出生日期	archive_per_info
+pregnancy_id	VARCHAR	64	是	妊娠档案ID	woman_pregnancy_case
+gravidity	INT	-	否	孕次	woman_pregnancy_case
+parity	INT	-	否	产次	woman_pregnancy_case
+pre_pregnancy_height	DECIMAL
+	6,2
+	否	孕前身高(cm)	woman_pregnancy_case
+pre_pregnancy_weight	DECIMAL
+	6,2
+	否	孕前体重(kg)	woman_pregnancy_case
+pre_pregnancy_bmi	DECIMAL
+	6,2
+	否	孕前体质指数	woman_pregnancy_case
+pre_pregnancy_sbp	DECIMAL
+	6,2
+	否	孕前收缩压(mmhg)	woman_pregnancy_case
+pre_pregnancy_dbp	DECIMAL	6,2	否	孕前舒张压(mmhg)	woman_pregnancy_case
+lmp_date	DATE	-	否	末次月经日期	woman_pregnancy_case
+edd_date	DATE	-	否	预产期	woman_pregnancy_case
+pregnancy_status_code	VARCHAR	2	是	妊娠状态代码	新增
+pregnancy_status_name	VARCHAR	50	是	妊娠状态名称	新增
+high_risk_flag	VARCHAR	1	否	高危标志（0否/1是）	woman_pregnancy_case
+high_risk_level	VARCHAR	2	否	高危等级	woman_pregnancy_case
+create_datetime	DATETIME	-	是	创建时间	新增
+update_datetime	DATETIME	-	是	更新时间	新增
+妊娠状态代码表：
+?01：孕早期（<14周）
+?02：孕中期（14-28周）
+?03：孕晚期（>28周）
+?04：产褥期（产后42天内）
+?05：妊娠终止
+4.2.2 孕期分阶段健康数据表（pregnancy_stage_health_data）
+表说明：按孕早、中、晚期记录各阶段健康监测数据
+字段名	字段类型	长度	必填	说明	来源表
+stage_data_id	VARCHAR	64	是	主键	新增
+maternal_id	VARCHAR	64	是	孕产妇档案ID	maternal_health_profile
+archive_pid	VARCHAR	64	是	居民健康档案ID	archive_per_info
+pregnancy_stage_code	VARCHAR	2	是	孕期阶段代码	新增
+visit_date
+	DATE	-	是	随访日期	woman_pregnancy_case
+follow_cnt	VARCHAR	64	是	第几次随访	woman_pregnancy_ant_exam25
+gestational_weeks_week	INT	-	否	孕周（周）	woman_pregnancy_case
+gestational_weeks_day	INT	-	否	孕周（天）	woman_pregnancy_case
+body_height	DECIMAL
+	6,2
+	否	升高（cm）	woman_pregnancy_ant_exam1
+body_weight	DECIMAL
+	6,2
+	否	体重(kg)	woman_pregnancy_ant_exam1
+weight_gain	DECIMAL	6,2	否	孕期增重(kg)	计算字段
+sbp	INT	-	否	收缩压(mmHg)	woman_pregnancy_case
+dbp	INT	-	否	舒张压(mmHg)	woman_pregnancy_case
+fundal_height	DECIMAL	6,2	否	宫高(cm)	woman_pregnancy_case
+abdominal_circumference	DECIMAL	6,2	否	腹围(cm)	woman_pregnancy_case
+fetal_heart_rate	INT	-	否	胎心率(次/分)	woman_pregnancy_case
+hb_value	DECIMAL	6,2	否	血红蛋白值(g/L)	woman_pregnancy_case
+blood_glucose	DECIMAL	6,2	否	血糖值(mmol/L)	woman_pregnancy_case
+urine_protein	VARCHAR	20	否	尿蛋白	woman_pregnancy_case
+edema_code	VARCHAR	2	否	水肿情况代码	woman_pregnancy_case
+visit_result_code	VARCHAR	2	否	随访结果代码	woman_pregnancy_case
+next_visit_date	DATE	-	否	下次随访日期	woman_pregnancy_case
+org_code	VARCHAR	50	否	随访机构代码	woman_pregnancy_case
+create_datetime	DATETIME	-	是	创建时间	新增
+孕期阶段代码表：
+?01：孕早期随访（孕12周前）
+?02：孕中期随访（孕13-27周）
+?03：孕晚期随访（孕28周后）
+?04：产后访视  （产后时长：≤42 天（6 周））
+4.2.3 胎儿发育档案表（fetal_development_profile）
+表说明：追踪胎儿发育状态，支持B超检查结果记录与发育评估
+字段名	字段类型	长度	必填	说明	来源表
+fetal_id	VARCHAR	64	是	主键	新增
+maternal_id	VARCHAR	64	是	孕产妇档案ID	maternal_health_profile
+archive_pid	VARCHAR	64	是	居民健康档案ID	archive_per_info
+exam_date	DATE	-	是	检查日期	woman_pregnancy_case
+gestational_weeks	INT	-	否	孕周	woman_pregnancy_case
+fetal_count	INT	-	否	胎儿数量	woman_pregnancy_case
+fetal_position_code	VARCHAR	2	否	胎位代码	woman_pregnancy_case
+bpd	DECIMAL	6,2	否	双顶径(mm)	woman_pregnancy_case
+fl	DECIMAL	6,2	否	股骨长(mm)	woman_pregnancy_case
+ac	DECIMAL	6,2	否	腹围(mm)	woman_pregnancy_case
+efw	DECIMAL	8,2	否	估计胎儿体重(g)	woman_pregnancy_case
+amniotic_fluid_index	DECIMAL	6,2	否	羊水指数(cm)	woman_pregnancy_case
+placenta_position	VARCHAR	50	否	胎盘位置	woman_pregnancy_case
+development_assessment	VARCHAR
+	2	否	发育评估（正常/异常）	新增
+fetal_heart_rate	DECIMAL	6,2	是	胎心率(次/min)	woman_pregnancy_ant_exam25
+	VARCHAR	50	是	唐筛结果	新增
+abnormal_description	TEXT	-	否	异常描述	woman_pregnancy_case
+create_datetime	DATETIME	-	是	创建时间	新增
+4.2.4 孕产妇风险评估表（maternal_risk_assessment）
+表说明：记录孕产妇各阶段风险评估结果，支持高危预警管理
+字段名	字段类型	长度	必填	说明	来源表
+assessment_id	VARCHAR	64	是	主键	新增
+maternal_id	VARCHAR	64	是	孕产妇档案ID	maternal_health_profile
+archive_pid	VARCHAR	64	是	居民健康档案ID	archive_per_info
+follow_datetime	DATE	-	是	随访日期
+	woman_pregnancy_ant_exam1
+follow_result_type_code	VARCHAR	20	是	总体评估代码	woman_pregnancy_ant_exam1
+follow_result_type_name	VARCHAR	20	是	总体评估名称	woman_pregnancy_ant_exam1
+follow_result_desc	VARCHAR	20	否	总体评估异常描述	woman_pregnancy_ant_exam1
+risk_level_code	VARCHAR	2	是	风险等级代码	新增
+risk_level_name	VARCHAR	20	是	风险等级名称	新增
+natural_abortion_times	VARCHAR	20	否	自然流产次数	woman_pregnancy_case
+induced_abortion_times	VARCHAR	20	否	人工流产次数	woman_pregnancy_case
+gestational_hypertension	VARCHAR	1	否	妊娠期高血压（0否/1是）	woman_pregnancy_ant_exam1
+gestational_diabetes	VARCHAR	1	否	妊娠期糖尿病（0否/1是）	woman_pregnancy_ant_exam1
+anemia_flag	VARCHAR	1	否	贫血标志（0否/1是）	woman_pregnancy_ant_exam1
+bultrasound	VARCHAR	1	否	b 超检查结果	woman_pregnancy_ant_exam1
+age_risk_flag	VARCHAR	1	否	年龄风险（高龄/低龄）	计算字段
+risk_factor_desc	TEXT	-	否	风险因素描述
+	woman_pregnancy_case
+intervention_plan	TEXT	-	否	干预计划	woman_pregnancy_case
+create_datetime	DATETIME	-	是	创建时间	新增
+风险等级代码表：（待定）
+?01：低危
+?02：一般风险（黄色）
+?03：较高风险（橙色）
+?04：高风险（红色）
+?05：极高风险（紫色）
+4.2.5 孕产妇知识库关联表（maternal_knowledge_link）
+表说明：关联孕产妇健康数据与健康教育知识库，支持个性化健康指导
+字段名	字段类型	长度	必填	说明
+link_id	VARCHAR	64	是	主键
+maternal_id	VARCHAR	64	是	孕产妇档案ID
+pregnancy_stage_code	VARCHAR	2	是	孕期阶段代码
+knowledge_type_code	VARCHAR	2	是	知识类型代码
+knowledge_type_name	VARCHAR	50	是	知识类型名称
+knowledge_content	TEXT	-	否	知识内容摘要
+trigger_condition	VARCHAR	200	否	触发条件描述
+push_datetime	DATETIME	-	否	推送时间
+read_flag	VARCHAR	1	否	已读标志（0未读/1已读）
+create_datetime	DATETIME	-	是	创建时间
+知识类型代码表：
+?01：孕期营养指导
+?02：孕期运动建议
+?03：产检提醒
+?04：分娩准备指导
+?05：产后护理指导
+?06：母乳喂养指导
+4.3 数据来源映射汇总
+主题表	来源表	关联字段	说明
+maternal_health_profile	archive_per_info	pid	居民基础信息
+maternal_health_profile	woman_pregnancy_case	pid	妊娠档案主表
+pregnancy_stage_health_data	woman_pregnancy_ant_exam	pid	孕期各阶段随访数据
+fetal_development_profile	woman_pregnancy_ant_exam	pid	胎儿B超检查数据
+maternal_risk_assessment	woman_pregnancy_case	pid	高危评估数据
+
+五、幼儿健康主题域
+5.1 主题域说明
+覆盖0-6岁幼儿的生长发育监测、疫苗接种管理、发育里程碑评估等全程健康数据管理，支持儿童健康系统化档案构建。
+5.2 核心数据实体
+5.2.1 幼儿健康档案主表（child_health_profile）
+表说明：记录幼儿基础信息和健康状态
+字段名	字段类型	长度	必填	说明	来源表
+child_health_id	VARCHAR	64	是	主键	新增
+archive_pid	VARCHAR	64	是	居民健康档案ID	archive_per_info
+patient_name	VARCHAR	50	是	姓名	archive_per_info
+sex_code	VARCHAR	2	是	性别代码	archive_per_info
+birthday	DATE	-	是	出生日期	archive_per_info
+child_case_id	VARCHAR	64	是	儿童保健档案ID	child_case
+neonatal_weight	DECIMAL	6,2	否	出生体重(kg)	child_case
+height	DECIMAL	6,2	否	出生身长(cm)	child_case
+head_girth	DECIMAL	6,2	否	出生头围(cm)	child_case
+born_pregnancy_w	INT	-	否	出生孕周（周）	child_case
+born_pregnancy_d	INT	-	否	出生孕周（天）	child_case
+delivery_mode_code	VARCHAR	2	否	分娩方式代码
+	woman_delivery_records
+delivery_mode_name	VARCHAR	2	否	分娩方式名称
+	woman_delivery_records
+mother_pid	VARCHAR	64	否	母亲居民档案ID	child_case
+age_stage_code	VARCHAR	2	是	年龄阶段代码	新增
+current_age_months	INT	-	是	当前月龄	计算字段
+health_state	VARCHAR	20	否	健康状况	child_birth_certificate
+create_datetime	DATETIME	-	是	创建时间	新增
+update_datetime	DATETIME	-	是	更新时间	新增
+年龄阶段代码表：
+?01：新生儿期（0-28天）
+?02：婴儿期（1-12月）
+?03：幼儿期（1-3岁）
+?04：学龄前期（3-6岁）
+5.2.2 生长发育数据表（child_growth_development）
+表说明：记录幼儿各次体检的生长发育监测数据，支持生长曲线分析
+字段名	字段类型	长度	必填	说明	来源表
+growth_id	VARCHAR	64	是	主键	新增
+child_health_id	VARCHAR	64	是	幼儿档案ID	child_health_profile
+archive_pid	VARCHAR	64	是	居民健康档案ID	archive_per_info
+exam_date	DATE	-	是	检查日期	child_health_exam
+age_months_m	INT	-	是	检查时月龄	child_health_exam
+body_height	DECIMAL	6,2	否	身长/身高(cm)	child_health_exam
+body_weight	DECIMAL	6,2	否	体重(kg)	child_health_exam
+head_circumference	DECIMAL	6,2	否	头围(cm)	child_health_exam
+height_for_age	VARCHAR	2	否	年龄别身高评价	child_health_exam
+weight_for_age	VARCHAR	2	否	体重评价	child_health_exam
+weight_for_height	VARCHAR	2	否	身高评价	child_health_exam
+hb_value	DECIMAL	6,2	否	血红蛋白(g/L)	child_health_exam
+vision_left	DECIMAL	4,2	否	左眼视力	child_health_exam
+vision_right	DECIMAL	4,2	否	右眼视力	child_health_exam
+tooth_count	INT	-	否	出牙数	child_health_exam
+development_assessment	VARCHAR	2	否	发育综合评价	child_health_exam
+referral_flag	VARCHAR	1	否	转诊标志（0否/1是）	child_health_exam
+org_code	VARCHAR	50	否	检查机构代码	child_health_exam
+create_datetime	DATETIME	-	是	创建时间	新增
+5.2.3 疫苗接种档案表（child_vaccination_profile）
+表说明：记录幼儿疫苗接种历史，支持接种计划管理和漏种预警
+字段名	字段类型	长度	必填	说明	来源表
+vaccination_id	VARCHAR	64	是	主键	新增
+child_health_id	VARCHAR	64	是	幼儿档案ID	child_health_profile
+archive_pid	VARCHAR	64	是	居民健康档案ID	archive_per_info
+vaccine_report_id	VARCHAR	64	否	疫苗接种报告ID	cdc_vvaccine_report
+vaccine_code	VARCHAR	20	是	疫苗代码	cdc_vvaccine_report
+vaccine_name	VARCHAR	100	是	疫苗名称	cdc_vvaccine_report
+vaccine_type_code	VARCHAR	2	是	疫苗类型代码	cdc_vvaccine_report
+dose_number	INT	-	是	接种剂次	cdc_vvaccine_report
+vaccination_date	DATE	-	否	接种日期	cdc_vvaccine_report
+vvccinate_org_code	VARCHAR	20	否	疫苗接种单位代码	cdc_vvccine_report_vvccinate
+vvccinate_org_name	VARCHAR	20	否	疫苗接种单位名称	cdc_vvccine_report_vvccinate
+vaccination_status_code	VARCHAR	2	是	接种状态代码	新增
+planned_date	DATE	-	否	下一针接种日期	cdc_vvccine_report_vvccinate
+next_vvccine_code	VARCHAR	20	否	下一次接种疫苗代码	cdc_vvccine_report_vvccinate
+next_vvccine_name	VARCHAR	20	否	下一次接种疫苗名称	cdc_vvccine_report_vvccinate
+batch_number	VARCHAR	50	否	批次号	cdc_vvaccine_report
+manufacturer	VARCHAR	100	否	生产厂家	cdc_vvaccine_report
+vaccination_site	VARCHAR	50	否	接种部位	cdc_vvaccine_report
+adverse_reaction_flag	VARCHAR	1	否	不良反应（0否/1是）	cdc_vvaccine_report
+org_code	VARCHAR	50	否	接种机构代码	cdc_vvaccine_report
+create_datetime	DATETIME	-	是	创建时间	新增
+接种状态代码表：
+?01：已接种
+?02：未接种（未到期）
+?03：漏种
+?04：禁忌症豁免
+?05：推迟接种
+疫苗类型代码表（一类/二类）：
+?01：一类疫苗（国家免疫规划疫苗）
+?02：二类疫苗（自费疫苗）
+5.2.4 发育里程碑评估表（child_milestone_assessment）（待定）
+表说明：记录幼儿关键发育里程碑达成情况，用于早期发育异常筛查
+字段名	字段类型	长度	必填	说明
+milestone_id	VARCHAR	64	是	主键
+child_health_id	VARCHAR	64	是	幼儿档案ID
+archive_pid	VARCHAR	64	是	居民健康档案ID
+assessment_date	DATE	-	是	评估日期
+age_months	INT	-	是	评估时月龄
+gross_motor_score	INT	-	否	大运动得分
+fine_motor_score	INT	-	否	精细运动得分
+language_score	INT	-	否	语言能力得分
+cognitive_score	INT	-	否	认知能力得分
+social_score	INT	-	否	社交能力得分
+total_score	INT	-	否	综合评分
+assessment_result_code	VARCHAR	2	否	评估结果代码
+abnormal_domains	VARCHAR	200	否	异常领域描述
+intervention_advice	TEXT	-	否	干预建议
+follow_up_required	VARCHAR	1	否	需要随访（0否/1是）
+create_datetime	DATETIME	-	是	创建时间
+5.2.5 幼儿健康知识关联表（child_health_knowledge_link）
+表说明：关联幼儿年龄阶段与健康教育知识，支持家长健康指导推送
+字段名	字段类型	长度	必填	说明
+link_id	VARCHAR	64	是	主键
+child_health_id	VARCHAR	64	是	幼儿档案ID
+age_stage_code	VARCHAR	2	是	年龄阶段代码
+knowledge_type_code	VARCHAR	2	是	知识类型代码
+knowledge_type_name	VARCHAR	50	是	知识类型名称
+knowledge_content	TEXT	-	否	知识内容摘要
+trigger_condition	VARCHAR	200	否	触发条件
+push_datetime	DATETIME	-	否	推送时间
+read_flag	VARCHAR	1	否	已读标志
+create_datetime	DATETIME	-	是	创建时间
+知识类型代码表：
+?01：喂养与营养
+?02：生长发育指导
+?03：疫苗接种提醒
+?04：常见病预防
+?05：早期发展干预
+?06：口腔健康
+5.3 数据来源映射汇总
+主题表	来源表	关联字段	说明
+child_health_profile	archive_per_info	pid	居民基础信息
+child_health_profile	child_case	pid	儿童保健档案
+child_growth_development	child_health_exam	pid	生长发育体检数据
+child_vaccination_profile	cdc_vvaccine_report	pid	疫苗接种记录
+child_milestone_assessment		pid	发育评估数据
+
+六、慢病人群健康主题域
+6.1 主题域说明
+针对高血压、糖尿病、慢阻肺等慢性病患者，构建疾病发展阶段追踪、监测指标时序管理、干预行为评估和并发症风险预警的综合数据模型。
+6.2 核心数据实体
+6.2.1 慢病患者健康档案主表（chronic_disease_health_profile）
+表说明：记录慢病患者基础信息和疾病类型
+字段名	字段类型	长度	必填	说明	来源表
+chronic_health_id	VARCHAR	64	是	主键	新增
+archive_pid	VARCHAR	64	是	居民健康档案ID	archive_per_info
+patient_name	VARCHAR	50	是	姓名	archive_per_info
+sex_code	VARCHAR	2	是	性别代码	archive_per_info
+birthday	DATE	-	是	出生日期	archive_per_info
+disease_type_code	VARCHAR	2	是	慢病类型代码	新增
+disease_type_name	VARCHAR	50	是	慢病类型名称	新增
+case_id	VARCHAR	64	是	慢病建档ID	dm_htn_case/dm_diabetes2_case/dm_copd_case
+diagnosis_date	DATE	-	否	确诊日期	来源表
+disease_duration_years	DECIMAL	6,1	否	病程（年）	计算字段
+disease_stage_code	VARCHAR	2	否	疾病阶段代码	新增
+disease_stage_name	VARCHAR	50	是	疾病阶段名称	新增
+
+create_datetime	DATETIME	-	是	创建时间	新增
+update_datetime	DATETIME	-	是	更新时间	新增
+慢病类型代码表：
+?01：高血压
+?02：2型糖尿病
+?03：慢性阻塞性肺疾病（COPD）
+?04：其他慢性病
+6.2.2 疾病发展阶段数据表（disease_stage_data）
+表说明：记录慢病患者疾病发展不同阶段的关键状态数据
+字段名	字段类型	长度	必填	说明	来源表
+stage_id	VARCHAR	64	是	主键	新增
+chronic_health_id	VARCHAR	64	是	慢病档案ID	chronic_disease_health_profile
+archive_pid	VARCHAR	64	是	居民健康档案ID	archive_per_info
+disease_type_code	VARCHAR	2	是	慢病类型代码	新增
+stage_record_date	DATE	-	是	阶段记录日期	新增
+
+disease_stage_code	VARCHAR	2	是	疾病阶段代码	新增
+
+disease_stage_name	VARCHAR	50	是	疾病阶段名称	新增
+
+stage_change_reason	VARCHAR	200	否	阶段变化原因	新增
+key_indicator_value	VARCHAR	100	否	关键指标值	
+key_indicator_name	VARCHAR	100	否	关键指标名称	新增
+
+treatment_plan	TEXT	-	否	治疗方案	
+drug_name	VARCHAR	50	是	药物名称	dm_htn_followdrug/dm_diabetes2_followdrug/dm_copd_followdrug
+drug_rate	VARCHAR	50	否	使用频率	dm_htn_followdrug/dm_diabetes2_followdrug/dm_copd_followdrug
+drug_rate_unit	VARCHAR	50	否	频率单位	dm_htn_followdrug/dm_diabetes2_followdrug/dm_copd_followdrug
+drug_unit	VARCHAR	50	否	使用剂量单位	dm_htn_followdrug/dm_diabetes2_followdrug/dm_copd_followdrug
+drug_singledose	VARCHAR	50	否	单次使用剂量	dm_htn_followdrug/dm_diabetes2_followdrug/dm_copd_followdrug
+drug_totaldose	VARCHAR	50	否	使用总剂量	dm_htn_followdrug/dm_diabetes2_followdrug/dm_copd_followdrug
+drug_time	DATE	-	是	用药时间	dm_htn_followdrug/dm_diabetes2_followdrug/dm_copd_followdrug
+follow_way_code	VARCHAR	20	否	随访方式代码
+	
+follow_way_name	VARCHAR	20	否	随访方式名称	
+follow_id	VARCHAR	20	否	随访记录编号	
+org_code	VARCHAR	50	否	机构代码	
+create_datetime	DATETIME	-	是	创建时间	新增
+疾病阶段代码表（高血压）：病程阶段判定条件待定
+?01：正常高值期
+?02：高血压1级（轻度）
+?03：高血压2级（中度）
+?04：高血压3级（重度）
+疾病阶段代码表（糖尿病）：
+?01：糖尿病前期
+?02：糖尿病确诊期
+?03：并发症早期
+?04：并发症进展期
+疾病阶段代码表（慢阻肺）：
+?01：轻度
+?02：中度
+?03：重度
+?04：极重度
+6.2.3 监测指标时序数据表（monitoring_indicator_timeseries）
+表说明：以时间序列方式存储慢病关键监测指标，支持趋势分析和达标评估
+字段名	字段类型	长度	必填	说明	来源表
+timeseries_id	VARCHAR	64	是	主键	新增
+chronic_health_id	VARCHAR	64	是	慢病档案ID	chronic_disease_health_profile
+archive_pid	VARCHAR	64	是	居民健康档案ID	archive_per_info
+disease_type_code	VARCHAR	2	是	慢病类型代码
+	新增
+record_datetime	DATETIME	-	是	记录时间	来源表
+indicator_code	VARCHAR	20	是	指标代码	新增
+indicator_name	VARCHAR	100	是	指标名称	新增
+indicator_value	DECIMAL	10,2	否	指标数值	来源表
+indicator_unit	VARCHAR	20	否	指标单位	新增
+target_value_min	DECIMAL	10,2	否	目标值下限	新增
+target_value_max	DECIMAL	10,2	否	目标值上限	新增
+reach_target_flag	VARCHAR	1	否	达标标志（0否/1是）	计算字段
+abnormal_flag	VARCHAR	1	否	异常标志（0正常/1异常）	新增
+data_source_table	VARCHAR	100	是	数据来源表	新增
+follow_way_code	VARCHAR	20	否	随访方式代码
+	
+follow_way_name	VARCHAR	20	否	随访方式名称	
+follow_id	VARCHAR	20	否	随访记录编号	
+create_datetime	DATETIME	-	是	创建时间	新增
+关键监测指标示例：（指标值域待补充）
+?高血压：收缩压(SBP)、舒张压(DBP)，来源：dm_htn_follow
+?糖尿病：空腹血糖(FBG)、餐后血糖、糖化血红蛋白(HbA1c)，来源：dm_diabetes2_follow
+?COPD：FEV1、FEV1/FVC、CAT评分，来源：dm_copd_follow
+6.2.4 干预行为评估数据表（intervention_behavior_data）（待定）
+表说明：记录慢病患者生活方式干预和行为改变评估数据
+字段名	字段类型	长度	必填	说明	来源表
+intervention_id	VARCHAR	64	是	主键	新增
+chronic_health_id	VARCHAR	64	是	慢病档案ID	chronic_disease_health_profile
+archive_pid	VARCHAR	64	是	居民健康档案ID	archive_per_info
+assessment_date	DATE	-	是	评估日期	
+smoking_status_code	VARCHAR	2	否	吸烟状态代码	
+daily_cigarettes	INT	-	否	日均吸烟量（支）	
+drinking_status_code	VARCHAR	2	否	饮酒状态代码	
+exercise_frequency	VARCHAR	2	否	运动频次代码	
+exercise_duration_min	INT	-	否	每次运动时长（分钟）	
+diet_control_flag	VARCHAR	1	否	饮食控制（0否/1是）	
+salt_restriction_flag	VARCHAR	1	否	限盐（0否/1是）	
+medication_compliance_code	VARCHAR	2	否	服药依从性代码	
+self_monitoring_flag	VARCHAR	1	否	自我监测（0否/1是）	
+intervention_effect_code	VARCHAR	2	否	干预效果评价代码	
+intervention_effect_名称	VARCHAR	20	否	干预效果评价名称	
+follow_way_code	VARCHAR	20	否	随访方式代码
+	
+follow_way_name	VARCHAR	20	否	随访方式名称	
+follow_id	VARCHAR	20	否	随访记录编号	
+create_datetime	DATETIME	-	是	创建时间	新增
+干预效果评价表：（待定）
+
+6.2.5 并发症风险评估表（complication_risk_assessment）（待定）
+表说明：基于慢病患者综合数据评估并发症发生风险，支持预防性干预
+字段名	字段类型	长度	必填	说明
+risk_id	VARCHAR	64	是	主键
+chronic_health_id	VARCHAR	64	是	慢病档案ID
+archive_pid	VARCHAR	64	是	居民健康档案ID
+disease_type_code	VARCHAR	2	是	慢病类型代码
+assessment_date	DATE	-	是	评估日期
+cardiovascular_risk	VARCHAR	2	否	心血管风险等级
+stroke_risk	VARCHAR	2	否	脑卒中风险等级
+renal_risk	VARCHAR	2	否	肾功能损伤风险
+retinopathy_risk	VARCHAR	2	否	视网膜病变风险
+neuropathy_risk	VARCHAR	2	否	神经病变风险
+overall_risk_level	VARCHAR	2	是	综合风险等级
+risk_score	DECIMAL	6,2	否	风险评分
+risk_factors_desc	TEXT	-	否	风险因素描述
+intervention_priority	VARCHAR	2	否	干预优先级
+next_assessment_date	DATE	-	否	下次评估日期
+create_datetime	DATETIME	-	是	创建时间
+6.3 数据来源映射汇总
+主题表	来源表	关联字段	说明
+chronic_disease_health_profile	archive_per_info	pid	居民基础信息
+
+chronic_disease_health_profile	dm_htn_case	pid	高血压建档
+
+chronic_disease_health_profile	dm_diabetes2_case	pid	糖尿病建档
+chronic_disease_health_profile	dm_copd_case	pid	慢阻肺建档
+
+disease_stage_data	dm_htn_follow	pid	高血压随访阶段
+disease_stage_data	dm_diabetes2_follow	pid	糖尿病随访阶段
+disease_stage_data	dm_copd_follow	pid	慢阻肺随访阶段
+monitoring_indicator_timeseries	dm_htn_follow
+	pid	高血压监测指标
+monitoring_indicator_timeseries	dm_diabetes2_follow
+	pid	糖尿病监测指标
+monitoring_indicator_timeseries	dm_copd_follow	pid	慢阻肺监测指标
+intervention_behavior_data	dm_htn_follow	pid	高血压干预行为
+intervention_behavior_data	dm_diabetes2_follow	pid	糖尿病干预行为
+intervention_behavior_data	dm_copd_follow	pid	慢阻肺干预行为
+
+七、重点疾病健康主题域数据模型
+7.1 主题域说明
+针对重点疾病患者，构建个体病历、疾病队列、临床特征聚合、个体-群体对照分析和疾病预后评估的专项数据模型，支持疾病流行趋势分析、临床科研和患者预后管理。
+7.2 核心数据实体
+7.2.1 重点疾病患者档案主表（key_disease_patient_profile）
+记录重点疾病患者基础信息和疾病类型，作为本主题域所有子表的主索引。
+字段名	字段类型	长度	必填	说明	来源表
+key_patient_id	VARCHAR	64	是	主键	新增
+archive_pid	VARCHAR	64	是	居民健康档案ID	archive_per_info
+patient_name	VARCHAR	50	是	姓名	archive_per_info
+sex_code	VARCHAR	2	是	性别代码	archive_per_info
+birthday	DATE	-	是	出生日期	archive_per_info
+disease_category_code	VARCHAR	2	是	重点疾病类别代码	新增
+disease_category_name	VARCHAR	50	是	重点疾病类别名称	新增
+disease_code	VARCHAR	20	是	疾病ICD编码	cdc_disease_report
+disease_name	VARCHAR	100	是	疾病名称	cdc_disease_report
+report_id	VARCHAR	64	否	报告卡ID	cdc_disease_report
+diagnosis_date	DATE	-	否	确诊日期	cdc_disease_report
+report_date	DATE	-	否	报告日期	cdc_disease_report
+disease_status_code	VARCHAR	2	否	疾病现状代码	新增
+source_org_code	VARCHAR	50	否	报告机构代码	cdc_disease_report
+create_datetime	DATETIME	-	是	创建时间	新增
+update_datetime	DATETIME	-	是	更新时间	新增
+重点疾病类别代码：
+代码	名称
+01	法定传染病
+02	恶性肿瘤
+03	严重精神障碍
+04	职业病
+05	地方病
+06	其他重点疾病
+7.2.2 疾病队列数据表（disease_cohort_data）
+字段名	字段类型	长度	必填	说明	来源表
+cohort_id	VARCHAR	64	是	主键	新增
+cohort_group_id	VARCHAR	64	是	队列组ID，关联 disease_cohort_group	新增
+key_patient_id	VARCHAR	64	是	重点疾病患者档案ID	key_disease_patient_profile
+archive_pid	VARCHAR	64	是	居民健康档案ID	archive_per_info
+disease_category_code	VARCHAR	2	是	重点疾病类别代码	新增
+cohort_entry_date	DATE	-	是	入队日期	新增
+cohort_entry_reason_code	VARCHAR	2	是	入队原因代码	新增
+cohort_entry_reason_name	VARCHAR	200	是	入队原因代码	新增
+observation_start_date	DATE	-	否	观察开始日期	新增
+observation_end_date	DATE	-	否	观察结束日期	新增
+observation_end_reason	VARCHAR	20	否	观察终止原因	新增
+follow_up_count	INT	-	否	随访次数	新增
+create_datetime	DATETIME	-	是	创建时间	新增
+入队原因代码：
+?01：临床特征数据
+?02：实验室指标
+?03：治疗路径
+7.2.4 疾病临床特征数据表（disease_clinical_feature）
+记录患者疾病相关的症状、体征、易发年龄、易发性别等特征性临床数据，支持疾病专项数据聚合分析。
+字段名	字段类型	长度	必填	说明	来源表
+feature_id	VARCHAR	64	是	主键	新增
+key_patient_id	VARCHAR	64	是	重点疾病患者档案ID	key_disease_patient_profile
+archive_pid	VARCHAR	64	是	居民健康档案ID	archive_per_info
+disease_category_code	VARCHAR	2	是	疾病类别代码	新增
+disease_code	VARCHAR	20	是	疾病ICD编码	cdc_disease_report
+record_date	DATE	-	是	记录日期	新增
+feature_type_code	VARCHAR	10	是	特征类型代码（01症状/02体征/03年龄/04性别/05地域）	新增
+feature_name	VARCHAR	100	是	特征名称	新增
+feature_value	VARCHAR	200	否	特征值或描述	新增
+source_visit_id	VARCHAR	64	否	来源就诊ID	his_visit
+create_datetime	DATETIME	-	是	创建时间	新增
+7.2.5 疾病关键实验室指标表（disease_lab_indicator）
+记录与疾病诊断、监测、预后相关的关键实验室检验指标，支持纵向趋势分析。
+字段名	字段类型	长度	必填	说明	来源表
+lab_indicator_id	VARCHAR	64	是	主键	新增
+key_patient_id	VARCHAR	64	是	重点疾病患者档案ID	key_disease_patient_profile
+archive_pid	VARCHAR	64	是	居民健康档案ID	archive_per_info
+disease_category_code	VARCHAR	2	是	重点疾病类别代码	新增
+exam_date	DATE	-	是	检测日期	lis_exam_result
+indicator_code	VARCHAR	50	是	指标编码	lis_exam_result
+indicator_name	VARCHAR	100	是	指标名称	lis_exam_result
+indicator_value	DECIMAL	10,4	否	检测值（数值型）	lis_exam_result
+indicator_value_text	VARCHAR	200	否	检测值（文本型，如阳性/阴性）	lis_exam_result
+unit	VARCHAR	20	否	单位	lis_exam_result
+reference_range	VARCHAR	50	否	参考范围	lis_exam_result
+abnormal_flag	VARCHAR	2	否	异常标志（01偏高/02偏低/03正常/04危急）	lis_exam_result
+clinical_significance	VARCHAR	200	否	临床意义说明（大模型生成）	新增
+source_exam_id	VARCHAR	64	否	来源检验单ID	lis_exam_result
+create_datetime	DATETIME	-	是	创建时间	新增
+
+---
+
+7.2.6 疾病治疗路径数据表（disease_treatment_pathway）
+
+按治疗阶段记录患者完整治疗过程，包括治疗方案、依从性和治疗反应，支持治疗路径聚合分析。
+
+字段名	字段类型	长度	必填	说明	来源表
+pathway_id	VARCHAR	64	是	主键	新增
+key_patient_id	VARCHAR	64	是	重点疾病患者档案ID	key_disease_patient_profile
+archive_pid	VARCHAR	64	是	居民健康档案ID	archive_per_info
+disease_category_code	VARCHAR	2	是	重点疾病类别代码	新增
+treatment_stage_code	VARCHAR	2	是	治疗阶段（01初治/02巩固/03维持/04复发治疗）	新增
+treatment_start_date	DATE	-	是	治疗开始日期	
+treatment_end_date	DATE	-	否	治疗结束日期	
+treatment_type_code	VARCHAR	10	是	治疗方式（01手术/02化疗/03放疗/04药物/05中医/06其他）	
+treatment_plan_code	VARCHAR	50	否	治疗方案编码	
+treatment_plan_name	VARCHAR	200	否	治疗方案名称	
+adherence_code	VARCHAR	2	否	依从性（01良好/02一般/03较差）	新增
+treatment_response_code	VARCHAR	2	否	治疗反应（01完全缓解/02部分缓解/03无效/04进展）	新增
+source_org_code	VARCHAR	50	否	治疗机构代码	his_order
+create_datetime	DATETIME	-	是	创建时间	新增
+7.2.7 个体-群体对照数据表（individual_group_comparison）
+比较个体患者与同类疾病群体在关键指标上的差异，支持个性化健康管理。
+字段名	字段类型	长度	必填	说明	来源表
+comparison_id	VARCHAR	64	是	主键	新增
+key_patient_id	VARCHAR	64	是	重点疾病患者档案ID	key_disease_patient_profile
+archive_pid	VARCHAR	64	是	居民健康档案ID	archive_per_info
+disease_category_code	VARCHAR	2	是	重点疾病类别代码	新增
+comparison_date	DATE	-	是	对比日期	新增
+indicator_code	VARCHAR	20	是	对比指标代码	新增
+indicator_name	VARCHAR	100	是	对比指标名称	新增
+individual_value	DECIMAL	10,2	否	个体值	新增
+group_mean_value	DECIMAL	10,2	否	群体均值	新增
+create_datetime	DATETIME	-	是	创建时间	新增
+7.2.8 疾病预后评估数据表（disease_prognosis_assessment）（待定）
+综合评估重点疾病患者预后状况及治疗结局，为医疗决策和患者管理提供依据。
+字段名	字段类型	长度	必填	说明	来源表
+prognosis_id	VARCHAR	64	是	主键	新增
+key_patient_id	VARCHAR	64	是	重点疾病患者档案ID	key_disease_patient_profile
+archive_pid	VARCHAR	64	是	居民健康档案ID	archive_per_info
+disease_category_code	VARCHAR	2	是	重点疾病类别代码	新增
+assessment_date	DATE	-	是	评估日期	新增
+assessment_type_code	VARCHAR	2	是	评估类型代码	新增
+treatment_outcome_code	VARCHAR	2	否	治疗结局（01治愈/02好转/03稳定/04恶化/05死亡）	新增
+prognosis_level_code	VARCHAR	2	是	预后等级代码	新增
+prognosis_level_name	VARCHAR	50	是	预后等级名称	新增
+recurrence_risk	VARCHAR	2	否	复发风险等级	新增
+key_risk_factors	TEXT	-	否	主要风险因素（大模型生成）	新增
+follow_up_plan	TEXT	-	否	随访计划	新增
+next_assessment_date	DATE	-	否	下次评估日期	新增
+assessor_org_code	VARCHAR	50	否	评估机构代码	新增
+create_datetime	DATETIME	-	是	创建时间	新增
+预后等级代码：
+代码	名称
+01	良好（预期恢复良好）
+02	一般（需持续管理）
+03	较差（存在进展风险）
+04	极差（高致残/致死风险）
+7.3 数据来源映射汇总
+主题表	来源表	关联字段	说明
+key_disease_patient_profile	archive_per_info	pid	居民基础信息
+key_disease_patient_profile	cdc_disease_report	pid	疾病报告卡
+disease_cohort_data	disease_cohort_group	cohort_group_id	队列组定义关联
+disease_clinical_feature	key_disease_patient_profile	key_patient_id	临床特征聚合
+disease_clinical_feature	his_visit	visit_id	就诊记录来源
+disease_lab_indicator	key_disease_patient_profile	key_patient_id	实验室指标聚合
+disease_lab_indicator	lis_exam_result	exam_id	检验结果来源
+disease_treatment_pathway	key_disease_patient_profile	key_patient_id	治疗路径聚合
+disease_treatment_pathway	his_order	order_id	医嘱/处方来源
+individual_group_comparison	key_disease_patient_profile	key_patient_id	个体对照分析
+disease_prognosis_assessment	key_disease_patient_profile	key_patient_id	预后评估
+
+八、主题域整体关系与总结
+8.1 核心实体关系图
+Plaintext
+archive_per_info（居民基础档案）
+    ├── resident_lifecycle_health（全生命周期档案）
+    │       ├── body_system_health_mapping（人体系统映射）
+    │       ├── timeline_health_event（时序健康事件）
+    │       └── life_stage_health_feature（生命阶段特征）
+    ├── maternal_health_profile（孕产妇档案）
+    │       ├── pregnancy_stage_health_data（孕期分阶段数据）
+    │       ├── fetal_development_profile（胎儿发育档案）
+    │       ├── maternal_risk_assessment（风险评估）
+    │       └── maternal_knowledge_link（知识关联）
+    ├── child_health_profile（幼儿档案）
+    │       ├── child_growth_development（生长发育数据）
+    │       ├── child_vaccination_profile（疫苗接种档案）
+    │       ├── child_milestone_assessment（发育里程碑）
+    │       └── child_health_knowledge_link（知识关联）
+    ├── chronic_disease_health_profile（慢病档案）
+    │       ├── disease_stage_data（疾病阶段数据）
+    │       ├── monitoring_indicator_timeseries（监测时序数据）
+    │       ├── intervention_behavior_data（干预行为数据）
+    │       └── complication_risk_assessment（并发症风险）
+    └── key_disease_patient_profile（重点疾病档案）
+           │── disease_cohort_data（患者队列记录）
+           ├── disease_clinical_feature（临床特征数据）
+           ├── disease_lab_indicator（实验室指标数据）
+           ├── disease_treatment_pathway（治疗路径数据）
+           ├── individual_group_comparison（个体-群体对照）
+           └── disease_prognosis_assessment（预后评估）
+8.2 主题域数据表汇总
+主题域	数据表名	表说明	核心来源表
+全生命周期	resident_lifecycle_health	全生命周期健康档案主表	archive_per_info
+全生命周期	body_system_health_mapping	人体系统健康数据映射	community_exam_info/assist
+全生命周期	timeline_health_event	时序健康事件	多源表
+全生命周期	life_stage_health_feature	生命阶段健康特征	community_exam_info
+孕产妇	maternal_health_profile	孕产妇健康档案主表	woman_pregnancy_case
+孕产妇	pregnancy_stage_health_data	孕期分阶段健康数据	woman_pregnancy_case
+孕产妇	fetal_development_profile	胎儿发育档案	woman_pregnancy_case
+孕产妇	maternal_risk_assessment	孕产妇风险评估	woman_pregnancy_case
+孕产妇	maternal_knowledge_link	孕产妇知识库关联	新增
+幼儿	child_health_profile	幼儿健康档案主表	child_case
+幼儿	child_growth_development	生长发育数据	child_case
+幼儿	child_vaccination_profile	疫苗接种档案	cdc_vvaccine_report
+幼儿	child_milestone_assessment	发育里程碑评估	child_case
+幼儿	child_health_knowledge_link	幼儿健康知识关联	新增
+慢病	chronic_disease_health_profile	慢病患者健康档案主表	dm_*_case
+慢病	disease_stage_data	疾病发展阶段数据	dm_*_follow
+慢病	monitoring_indicator_timeseries	监测指标时序数据	dm_*_follow
+慢病	intervention_behavior_data	干预行为评估数据	dm_*_follow
+慢病	complication_risk_assessment	并发症风险评估	新增
+重点疾病	key_disease_patient_profile	重点疾病患者档案主表	cdc报告表
+重点疾病	disease_cohort_data	疾病队列数据	新增
+			
+			
+			
+重点疾病	individual_group_comparison	个体-群体对照数据	新增
+重点疾病	disease_prognosis_assessment	疾病预后评估数据	新增
+8.3 公共设计规范
+8.3.1 主键规范
+?所有主键字段使用VARCHAR(64)，采用UUID格式生成
+?所有关联居民使用archive_pid字段与archive_per_info.pid关联
+8.3.2 时间字段规范
+?时间戳字段统一使用DATETIME类型
+?日期字段使用DATE类型
+?create_datetime：记录创建时间，不可修改
+?update_datetime：记录最后更新时间，每次更新自动刷新
+8.3.3 编码规范
+?所有代码字段配套name字段存储名称，避免频繁关联字典表
+?枚举标志位字段使用VARCHAR(1)，值为'0'（否）或'1'（是）
+?代码表遵循国家卫生健康委数据标准规范
+8.3.4 数据溯源规范
+?所有来源于原始表的字段，需记录data_source_table和data_source_id
+?计算字段需在注释中说明计算逻辑
+?新增字段需在说明列注明"新增"
+8.4 ETL数据加工建议
+加工类型	说明	触发时机
+全量初始化	历史数据迁移，建立初始档案	首次上线
+增量同步	基于变更时间戳同步新增/变更数据	每日凌晨
+实时计算	计算字段（年龄、月龄、病程）动态更新	查询时触发
+定期聚合	生命阶段特征、并发症风险等汇总计算	每周批量
+事件驱动	时序健康事件表根据业务事件触发写入	业务发生时
+
+文档版本：v1.0
+设计日期：2026-04-02
+基于统一数据模型-数据集规范（v2.0）
